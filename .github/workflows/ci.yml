@@ -52,3 +52,15 @@ jobs:
 
       - name: Build frontend bundle
         run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate docker compose config
+        run: docker compose config -q
+
+      - name: Build backend and frontend images
+        run: docker compose build
