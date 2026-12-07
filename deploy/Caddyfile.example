@@ -1,0 +1,10 @@
+# Host-level Caddy HTTPS reverse proxy template for SutureAI Website.
+# Replace the domain name with your real domain; Caddy provisions TLS certificates automatically.
+
+sutureai.example.org {
+    encode zstd gzip
+
+    reverse_proxy 127.0.0.1:8080 {
+        header_up X-Real-IP {remote_host}
+    }
+}

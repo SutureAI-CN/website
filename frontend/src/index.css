@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #f8f6f1;
+    color: #26365f;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+  }
+}
+
+@layer components {
+  .sheet-card {
+    @apply rounded-2xl border border-hairline bg-sheet shadow-sheet;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-brand-dark focus:outline-none focus:ring-2 focus:ring-brand/30;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-hairline bg-sheet px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-brand/40 hover:bg-paper focus:outline-none focus:ring-2 focus:ring-brand/20;
+  }
+}

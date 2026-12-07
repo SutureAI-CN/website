@@ -1,0 +1,1 @@
+"""Markdown updates feed module."""

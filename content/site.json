@@ -1,0 +1,90 @@
+{
+  "brand": {
+    "name": "SutureAI",
+    "tagline": {
+      "en": "AI-assisted surgical suturing research & training platform.",
+      "zh": "面向外科缝合研究与训练的智能辅助平台。"
+    },
+    "heroSummary": {
+      "en": "Starter project homepage for SutureAI. Content, updates, and interactive widgets are decoupled so each section can evolve independently.",
+      "zh": "SutureAI 项目主页初始框架。站点内容、项目进展与交互组件均已解耦，支持后续按模块独立演进。"
+    }
+  },
+  "links": {
+    "platformUrl": "https://platform.sutureai.example",
+    "platformLabel": {
+      "en": "Open Platform",
+      "zh": "进入平台"
+    }
+  },
+  "nav": [
+    {
+      "id": "overview",
+      "href": "#overview",
+      "label": {
+        "en": "Overview",
+        "zh": "概览"
+      }
+    },
+    {
+      "id": "updates",
+      "href": "#updates",
+      "label": {
+        "en": "Updates",
+        "zh": "动态"
+      }
+    },
+    {
+      "id": "widgets",
+      "href": "#widgets",
+      "label": {
+        "en": "Widgets",
+        "zh": "交互模块"
+      }
+    }
+  ],
+  "sections": [
+    {
+      "id": "research",
+      "status": "placeholder",
+      "title": {
+        "en": "Research & Methodology",
+        "zh": "研究方向与方法"
+      },
+      "description": {
+        "en": "Reserved section for publications, architecture overview, and validation notes.",
+        "zh": "预留栏目，用于补充研究论文、技术架构说明与验证记录。"
+      }
+    },
+    {
+      "id": "training",
+      "status": "placeholder",
+      "title": {
+        "en": "Training & Platform Access",
+        "zh": "训练流程与平台入口"
+      },
+      "description": {
+        "en": "Reserved section linking homepage visitors to the SutureAI training environment.",
+        "zh": "预留栏目，用于说明训练场景并衔接 SutureAI 平台入口。"
+      }
+    },
+    {
+      "id": "collaboration",
+      "status": "placeholder",
+      "title": {
+        "en": "Team & Collaboration",
+        "zh": "团队与合作"
+      },
+      "description": {
+        "en": "Reserved section for contributors, clinical partners, and contact links.",
+        "zh": "预留栏目，用于展示团队成员、临床合作方与联系渠道。"
+      }
+    }
+  ],
+  "footer": {
+    "note": {
+      "en": "SutureAI Project Homepage",
+      "zh": "SutureAI 项目主页"
+    }
+  }
+}
