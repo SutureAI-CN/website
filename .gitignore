@@ -15,11 +15,22 @@ htmlcov/
 
 # Local secrets & runtime state
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
 *.db
 *.db-*
 *.sqlite*
+
+# Raw video files
+*.mp4
+*.mov
+*.webm
+*.mkv
+*.avi
 
 # Ephemeral agent/local artifacts
 .tmp/
