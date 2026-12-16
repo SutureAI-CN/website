@@ -36,14 +36,18 @@ def test_health_endpoint() -> None:
     assert payload["enabled_modules"] == ["health", "site", "updates", "widgets"]
 
 
-def test_site_endpoint_returns_metadata_and_platform_override() -> None:
+def test_site_endpoint_returns_storefront_metadata_and_platform_override() -> None:
     client = _make_client()
     default_resp = client.get("/api/v1/site")
     assert default_resp.status_code == 200
     default_data = default_resp.json()
     assert default_data["brand"]["name"] == "SutureAI"
-    assert default_data["platformUrl"] == default_data["links"]["platformUrl"]
-    assert len(default_data["nav"]) >= 3
+    assert default_data["platformUrl"] == ""
+    assert default_data["links"]["platformUrl"] == ""
+    assert len(default_data["nav"]) == 3
+    assert len(default_data["pillars"]) == 3
+    assert len(default_data["workflow"]) == 3
+    assert default_data["heroSnapshot"]["score"] == 74
 
     override_url = "https://custom-platform.sutureai.org"
     override_client = _make_client(public_platform_url=override_url)
@@ -78,13 +82,11 @@ def test_updates_list_and_detail_endpoints() -> None:
 
 
 def test_updates_resilient_to_empty_and_sorted_newest_first(tmp_path: Path) -> None:
-    # Empty content directory should not fail
     empty_client = _make_client(content_dir=tmp_path)
     empty_resp = empty_client.get("/api/v1/updates")
     assert empty_resp.status_code == 200
     assert empty_resp.json() == {"items": [], "total": 0}
 
-    # Populate two updates out of chronological order
     updates_dir = tmp_path / "updates"
     updates_dir.mkdir()
     (updates_dir / "older.md").write_text(
@@ -106,13 +108,34 @@ def test_updates_resilient_to_empty_and_sorted_newest_first(tmp_path: Path) -> N
     assert slugs == ["newer", "older"]
 
 
-def test_widgets_list_and_status_ping() -> None:
+def test_widgets_list_placement_filter_and_endpoints() -> None:
     client = _make_client()
 
-    widgets_resp = client.get("/api/v1/widgets")
-    assert widgets_resp.status_code == 200
-    widgets = widgets_resp.json()["items"]
-    assert any(widget["id"] == "status-ping" for widget in widgets)
+    all_resp = client.get("/api/v1/widgets")
+    assert all_resp.status_code == 200
+    all_ids = {widget["id"] for widget in all_resp.json()["items"]}
+    assert {"report-preview", "status-ping"} <= all_ids
+
+    showcase_resp = client.get("/api/v1/widgets", params={"placement": "showcase"})
+    assert showcase_resp.status_code == 200
+    showcase_ids = [widget["id"] for widget in showcase_resp.json()["items"]]
+    assert showcase_ids == ["report-preview"]
+
+    diag_resp = client.get("/api/v1/widgets", params={"placement": "diagnostics"})
+    assert diag_resp.status_code == 200
+    diag_ids = [widget["id"] for widget in diag_resp.json()["items"]]
+    assert diag_ids == ["status-ping"]
+
+    preview_resp = client.get("/api/v1/widgets/report-preview")
+    assert preview_resp.status_code == 200
+    preview = preview_resp.json()
+    assert preview["widget"] == "report-preview"
+    assert preview["overallScore"] == 74
+    assert len(preview["dimensions"]) == 5
+    assert len(preview["events"]) >= 4
+    times = [ev["timeSeconds"] for ev in preview["events"]]
+    assert times == sorted(times)
+    assert preview["taskName"]["en"] and preview["taskName"]["zh"]
 
     ping_resp = client.get("/api/v1/widgets/status-ping")
     assert ping_resp.status_code == 200

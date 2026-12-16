@@ -15,8 +15,11 @@ class LocalizedText(BaseModel):
 
 class SiteBrand(BaseModel):
     name: str = "SutureAI"
+    eyebrow: LocalizedText = Field(default_factory=LocalizedText)
     tagline: LocalizedText = Field(default_factory=LocalizedText)
     heroSummary: LocalizedText = Field(default_factory=LocalizedText)
+    primaryCta: LocalizedText = Field(default_factory=LocalizedText)
+    secondaryCta: LocalizedText = Field(default_factory=LocalizedText)
 
 
 class SiteLinks(BaseModel):
@@ -24,12 +27,57 @@ class SiteLinks(BaseModel):
     platformLabel: LocalizedText = Field(
         default_factory=lambda: LocalizedText(en="Open Platform", zh="进入平台")
     )
+    contactEmail: str = ""
+    contactLabel: LocalizedText = Field(
+        default_factory=lambda: LocalizedText(en="Contact", zh="联系我们")
+    )
 
 
 class NavItem(BaseModel):
     id: str
     href: str
     label: LocalizedText = Field(default_factory=LocalizedText)
+
+
+class SectionHeader(BaseModel):
+    eyebrow: LocalizedText = Field(default_factory=LocalizedText)
+    title: LocalizedText = Field(default_factory=LocalizedText)
+    subtitle: LocalizedText = Field(default_factory=LocalizedText)
+
+
+class HeroSnapshotMetric(BaseModel):
+    label: LocalizedText = Field(default_factory=LocalizedText)
+    value: LocalizedText = Field(default_factory=LocalizedText)
+
+
+class HeroSnapshot(BaseModel):
+    kicker: LocalizedText = Field(default_factory=LocalizedText)
+    title: LocalizedText = Field(default_factory=LocalizedText)
+    subtitle: LocalizedText = Field(default_factory=LocalizedText)
+    score: int = 74
+    scoreMax: int = 100
+    statusBadge: LocalizedText = Field(default_factory=LocalizedText)
+    confidenceBadge: LocalizedText = Field(default_factory=LocalizedText)
+    confidenceNote: LocalizedText = Field(default_factory=LocalizedText)
+    evidenceCaption: LocalizedText = Field(default_factory=LocalizedText)
+    pauseLabel: LocalizedText = Field(default_factory=LocalizedText)
+    metrics: list[HeroSnapshotMetric] = Field(default_factory=list)
+
+
+class ValuePillar(BaseModel):
+    id: str
+    icon: str = "evidence"
+    eyebrow: LocalizedText = Field(default_factory=LocalizedText)
+    title: LocalizedText = Field(default_factory=LocalizedText)
+    description: LocalizedText = Field(default_factory=LocalizedText)
+
+
+class WorkflowStep(BaseModel):
+    id: str
+    step: str
+    icon: str = "capture"
+    title: LocalizedText = Field(default_factory=LocalizedText)
+    description: LocalizedText = Field(default_factory=LocalizedText)
 
 
 class SectionPlaceholder(BaseModel):
@@ -42,9 +90,10 @@ class SectionPlaceholder(BaseModel):
 class SiteFooter(BaseModel):
     note: LocalizedText = Field(
         default_factory=lambda: LocalizedText(
-            en="SutureAI Project Homepage", zh="SutureAI 项目主页"
+            en="SutureAI", zh="SutureAI"
         )
     )
+    subnote: LocalizedText = Field(default_factory=LocalizedText)
 
 
 class SiteContent(BaseModel):
@@ -52,6 +101,12 @@ class SiteContent(BaseModel):
     links: SiteLinks = Field(default_factory=SiteLinks)
     platformUrl: str = ""
     nav: list[NavItem] = Field(default_factory=list)
+    heroSnapshot: HeroSnapshot | None = None
+    pillarsHeading: SectionHeader | None = None
+    pillars: list[ValuePillar] = Field(default_factory=list)
+    showcaseHeading: SectionHeader | None = None
+    workflowHeading: SectionHeader | None = None
+    workflow: list[WorkflowStep] = Field(default_factory=list)
     sections: list[SectionPlaceholder] = Field(default_factory=list)
     footer: SiteFooter = Field(default_factory=SiteFooter)
 

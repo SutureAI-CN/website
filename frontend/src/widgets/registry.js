@@ -1,3 +1,4 @@
+import ReportPreviewWidget from "./ReportPreviewWidget.jsx";
 import ServiceStatusWidget from "./ServiceStatusWidget.jsx";
 
 /**
@@ -5,6 +6,7 @@ import ServiceStatusWidget from "./ServiceStatusWidget.jsx";
  * Add new interactive widgets here without modifying page layouts.
  */
 export const WIDGET_REGISTRY = {
+  "report-preview": ReportPreviewWidget,
   "status-ping": ServiceStatusWidget,
 };
 

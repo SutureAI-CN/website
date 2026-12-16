@@ -1,90 +1,264 @@
 {
   "brand": {
     "name": "SutureAI",
+    "eyebrow": {
+      "en": "Evidence-Based Surgical Skill Assessment",
+      "zh": "外科缝合技能 · 证据化智能评估"
+    },
     "tagline": {
-      "en": "AI-assisted surgical suturing research & training platform.",
-      "zh": "面向外科缝合研究与训练的智能辅助平台。"
+      "en": "Evidence-based feedback for every surgical suturing practice.",
+      "zh": "让每一次缝合练习，都有据可查的反馈。"
     },
     "heroSummary": {
-      "en": "Starter project homepage for SutureAI. Content, updates, and interactive widgets are decoupled so each section can evolve independently.",
-      "zh": "SutureAI 项目主页初始框架。站点内容、项目进展与交互组件均已解耦，支持后续按模块独立演进。"
+      "en": "SutureAI turns suturing practice into structured, timestamp-linked evaluation reports—combining visual and motion evidence with honest uncertainty cues and instructor review.",
+      "zh": "SutureAI 面向外科基础技能教学与自主练习，结合视频与动作证据自动定位操作节点、生成五维结构化报告，并支持教师复核与学生申诉闭环。"
+    },
+    "primaryCta": {
+      "en": "Explore Sample Report",
+      "zh": "体验模拟报告"
+    },
+    "secondaryCta": {
+      "en": "How It Works",
+      "zh": "了解工作流程"
     }
   },
   "links": {
-    "platformUrl": "https://platform.sutureai.example",
+    "platformUrl": "",
     "platformLabel": {
       "en": "Open Platform",
       "zh": "进入平台"
+    },
+    "contactEmail": "",
+    "contactLabel": {
+      "en": "Contact",
+      "zh": "联系我们"
     }
   },
   "nav": [
     {
-      "id": "overview",
-      "href": "#overview",
+      "id": "pillars",
+      "href": "#pillars",
       "label": {
-        "en": "Overview",
-        "zh": "概览"
+        "en": "Why SutureAI",
+        "zh": "核心价值"
       }
     },
     {
-      "id": "updates",
-      "href": "#updates",
+      "id": "report-demo",
+      "href": "#report-demo",
       "label": {
-        "en": "Updates",
-        "zh": "动态"
+        "en": "Sample Report",
+        "zh": "报告体验"
       }
     },
     {
-      "id": "widgets",
-      "href": "#widgets",
+      "id": "workflow",
+      "href": "#workflow",
       "label": {
-        "en": "Widgets",
-        "zh": "交互模块"
+        "en": "How It Works",
+        "zh": "工作流程"
       }
     }
   ],
-  "sections": [
+  "heroSnapshot": {
+    "kicker": {
+      "en": "Post-Practice Feedback",
+      "zh": "练后即时证据报告"
+    },
+    "title": {
+      "en": "Training Report",
+      "zh": "缝合训练评估报告"
+    },
+    "subtitle": {
+      "en": "Simple Suturing Practice",
+      "zh": "简单间断缝合练习"
+    },
+    "score": 74,
+    "scoreMax": 100,
+    "statusBadge": {
+      "en": "Pending Review",
+      "zh": "待教师复核"
+    },
+    "confidenceBadge": {
+      "en": "Medium Confidence",
+      "zh": "中等置信度"
+    },
+    "confidenceNote": {
+      "en": "Brief occlusion detected — flagged transparently for instructor check.",
+      "zh": "检测到短暂遮挡，已透明标注并提示教师复核确认。"
+    },
+    "evidenceCaption": {
+      "en": "Video + Motion Evidence",
+      "zh": "视频与动作证据时间轴"
+    },
+    "pauseLabel": {
+      "en": "Pause · 0.8s – 2.4s",
+      "zh": "停顿区间 · 0.8s – 2.4s"
+    },
+    "metrics": [
+      {
+        "label": {
+          "en": "Duration",
+          "zh": "练习时长"
+        },
+        "value": {
+          "en": "1m 42s",
+          "zh": "1分42秒"
+        }
+      },
+      {
+        "label": {
+          "en": "Change vs Last",
+          "zh": "较上次变化"
+        },
+        "value": {
+          "en": "+6 pts",
+          "zh": "+6 分"
+        }
+      }
+    ]
+  },
+  "pillarsHeading": {
+    "eyebrow": {
+      "en": "Why SutureAI",
+      "zh": "核心价值"
+    },
+    "title": {
+      "en": "Structured, explainable coaching beyond lab hours",
+      "zh": "把有限的课堂带教，延伸到每一次课后自主练习"
+    },
+    "subtitle": {
+      "en": "Designed for medical students and clinical educators who need actionable evidence—not black-box scores.",
+      "zh": "不做黑箱打分，只输出可回看、可理解、可复核的技能反馈。"
+    }
+  },
+  "pillars": [
     {
-      "id": "research",
-      "status": "placeholder",
+      "id": "timestamped-evidence",
+      "icon": "timeline",
+      "eyebrow": {
+        "en": "01 · Traceable",
+        "zh": "01 · 有据可查"
+      },
       "title": {
-        "en": "Research & Methodology",
-        "zh": "研究方向与方法"
+        "en": "Evidence pinned to exact moments",
+        "zh": "每条反馈直达原视频秒级时间点"
       },
       "description": {
-        "en": "Reserved section for publications, architecture overview, and validation notes.",
-        "zh": "预留栏目，用于补充研究论文、技术架构说明与验证记录。"
+        "en": "Every key phase, pause, or technique deduction links directly to its timestamp so learners see exactly what happened and why.",
+        "zh": "关键操作阶段、异常停顿与扣分事件均精确锚定到具体时刻，点击即可回看动作细节与扣分依据。"
       }
     },
     {
-      "id": "training",
-      "status": "placeholder",
+      "id": "five-dimensions",
+      "icon": "rubric",
+      "eyebrow": {
+        "en": "02 · Actionable",
+        "zh": "02 · 重点明确"
+      },
       "title": {
-        "en": "Training & Platform Access",
-        "zh": "训练流程与平台入口"
+        "en": "Five-dimension rubric with one top focus",
+        "zh": "五维能力画像与针对性练习建议"
       },
       "description": {
-        "en": "Reserved section linking homepage visitors to the SutureAI training environment.",
-        "zh": "预留栏目，用于说明训练场景并衔接 SutureAI 平台入口。"
+        "en": "Evaluates efficiency, accuracy, procedural flow, safety, and product quality—surfacing the highest-impact fix and drill first.",
+        "zh": "从效率、准确性、流程规范、安全性与成品质量五个维度拆解表现，直接指出最优先改进项与练习方法。"
       }
     },
     {
-      "id": "collaboration",
-      "status": "placeholder",
+      "id": "human-in-the-loop",
+      "icon": "review",
+      "eyebrow": {
+        "en": "03 · Trustworthy",
+        "zh": "03 · 人机协同"
+      },
       "title": {
-        "en": "Team & Collaboration",
-        "zh": "团队与合作"
+        "en": "Honest confidence and instructor oversight",
+        "zh": "坦诚标注不确定性，教师始终把关"
       },
       "description": {
-        "en": "Reserved section for contributors, clinical partners, and contact links.",
-        "zh": "预留栏目，用于展示团队成员、临床合作方与联系渠道。"
+        "en": "Explicitly surfaces occlusion or camera limits. Students can appeal any flagged event, and instructors resolve decisions in one click.",
+        "zh": "遇到遮挡或光线波动主动提示置信度；学生可针对单条事件申诉，教师直接回看对应片段并裁决调分。"
+      }
+    }
+  ],
+  "showcaseHeading": {
+    "eyebrow": {
+      "en": "Interactive Preview",
+      "zh": "沉浸式体验"
+    },
+    "title": {
+      "en": "See what a SutureAI report looks like",
+      "zh": "点一下，看看练后报告长什么样"
+    },
+    "subtitle": {
+      "en": "Tap any event on the timeline or switch to the five-dimension view to explore how SutureAI explains a practice session.",
+      "zh": "点击时间轴上的不同事件或切换五维视图，快速了解 SutureAI 如何拆解一次缝合练习。"
+    }
+  },
+  "workflowHeading": {
+    "eyebrow": {
+      "en": "How It Works",
+      "zh": "工作流程"
+    },
+    "title": {
+      "en": "Three steps from practice pad to verified feedback",
+      "zh": "三步融入日常缝合技能训练"
+    },
+    "subtitle": {
+      "en": "Built to fit seamlessly into independent practice and structured clinical courses.",
+      "zh": "轻量接入学生课后自练与临床技能课程评审，不增加额外操作负担。"
+    }
+  },
+  "workflow": [
+    {
+      "id": "capture",
+      "step": "01",
+      "icon": "capture",
+      "title": {
+        "en": "Capture the practice session",
+        "zh": "采集缝合练习过程"
+      },
+      "description": {
+        "en": "Supports standard practice recordings today and extends naturally to first-person video and wrist motion sensing.",
+        "zh": "兼容标准练习录像上传，并面向第一视角视频与穿戴式腕部动作采集持续演进。"
+      }
+    },
+    {
+      "id": "score",
+      "step": "02",
+      "icon": "scoring",
+      "title": {
+        "en": "Generate evidence-based scoring",
+        "zh": "自动化分阶段与证据评分"
+      },
+      "description": {
+        "en": "Segments key suturing phases, locates technique events and pauses, and produces an explainable five-dimension report.",
+        "zh": "自动识别关键操作阶段、异常事件与停顿区间，输出带置信度说明的五维结构化评估报告。"
+      }
+    },
+    {
+      "id": "review",
+      "step": "03",
+      "icon": "loop",
+      "title": {
+        "en": "Review, appeal, and track growth",
+        "zh": "复核、申诉与持续进步"
+      },
+      "description": {
+        "en": "Students drill their top weakness or appeal contested moments while instructors review cohorts efficiently and archive PDFs.",
+        "zh": "学生按重点针对复练或按事件申诉，教师通过班级看板高效复核并支持一键导出归档报告。"
       }
     }
   ],
   "footer": {
     "note": {
-      "en": "SutureAI Project Homepage",
-      "zh": "SutureAI 项目主页"
+      "en": "SutureAI — Evidence-Based Surgical Suturing Assessment",
+      "zh": "SutureAI · 外科缝合技能证据化智能评估"
+    },
+    "subnote": {
+      "en": "Explainable feedback and human-in-the-loop review for surgical skills training.",
+      "zh": "面向外科基础技能教学的可解释评估与人机协同复核系统。"
     }
   }
 }
