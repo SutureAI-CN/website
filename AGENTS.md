@@ -1,21 +1,29 @@
-# SutureAI Website — Agent Guide
+# `SutureAI-CN/website` — L2 Repo Manifest
 
-Follow the organization-wide standards in [`SutureAI-CN/.github/AGENTS.md`](https://github.com/SutureAI-CN/.github/blob/main/AGENTS.md).
+> **Parent Standards**: Always read **L0** [`SutureAI-CN/.github/AGENTS.md`](https://github.com/SutureAI-CN/.github/blob/main/AGENTS.md) first; load L1 docs (`git-and-pr-workflow.md`, `architecture-and-registries.md`, `dual-env-and-docker.md`) only when relevant.
+> **How to Extend**: Read [`docs/extension-playbook.md`](./docs/extension-playbook.md) before adding a backend API module, interactive widget, homepage section, or editorial content.
 
-## Mandatory Highlights
-1. **Top Chinese Approval Summary**: Every PR description and approval handoff MUST start with `## 变更摘要（中文）` written in 2–5 plain Chinese sentences explaining what changed, why, scope, and verification.
-2. **Strict Docs-vs-Code Separation**: Documentation edits (`docs/**`, `README.md`, `AGENTS.md`, pure editorial changes) MUST go on their own `docs/<topic>` branch/PR — NEVER mix them with functional code or Docker/CI PRs.
-3. **Decoupling Boundaries**:
-   - `content/` (`site.json`, `updates/*.md`) holds editorial copy and project news — NEVER hardcode dynamic content inside React components.
-   - `frontend/` communicates with `backend/` strictly via `/api/v1/*`.
-   - New backend capabilities belong in `backend/app/modules/<name>/` and register via `backend/app/registry.py`.
-   - New interactive widgets belong in `frontend/src/widgets/` and register via `frontend/src/widgets/registry.js`.
-4. **Docker-First**:
-   - Default ports: host `${WEBSITE_HOST_PORT:-8080}` -> `frontend` (`:80`) -> `backend` (`:8010`).
-   - `./content` is mounted read-only into the backend container (`./content:/app/content:ro`).
-   - Never commit real domains, server IPs, `.env`, or credentials.
+## Repo Boundaries & Runtime Contract
+
+- **Ports & Containers**: Host `${WEBSITE_HOST_PORT:-8080}` -> `frontend` Nginx (`:80`) -> `backend` FastAPI (`:8010`).
+- **Frontend ↔ Backend Boundary**: `frontend/src/` communicates with `backend/` strictly via `/api/v1/*`.
+- **Content Separation**: `content/` (`site.json`, `updates/*.md`) is **runtime editorial data** mounted read-only (`./content:/app/content:ro`) — never hardcode editorial copy in React components, and note `content/**` is classified as runtime code/data (not engineering docs) by `eco_doctor.py`.
+- **Registry Parity**: Every backend widget ID registered in `backend/app/modules/widgets/registry.py` MUST have a matching React component in `frontend/src/widgets/registry.js`.
+- **No Local PR Template**: Intentionally inherits `SutureAI-CN/.github/PULL_REQUEST_TEMPLATE.md`.
 
 ## Verification Commands
-- Frontend build: `cd frontend && npm ci && npm run build`
-- Backend tests: `cd backend && pytest`
-- Docker validation: `docker compose config -q && docker compose build`
+
+- **Pre-PR Ecosystem Gate (WSL / Linux)**:
+  ```bash
+  python3 ../.github/tools/eco_doctor.py check --repo . --base-ref origin/main --markdown
+  ```
+- **Backend Offline Tests**:
+  - Windows PowerShell: `backend\.venv\Scripts\python.exe -m pytest backend\tests`
+  - WSL (using Windows venv without clobbering `.venv`):
+    ```bash
+    cd backend && ./.venv/Scripts/python.exe -m pytest --basetemp='F:\ws-dev\systems\ar-suture-ai\.tmp\pytest-website' < /dev/null
+    ```
+- **Frontend Tests & Build**:
+  - Windows: `cd frontend && npm test && npm run build`
+  - WSL: `cd frontend && cmd.exe /c "call npm test && call npm run build" < /dev/null`
+- **Docker Config Check**: `docker compose config -q` (from WSL: `cmd.exe /c "docker compose config -q" < /dev/null`)
