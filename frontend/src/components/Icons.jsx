@@ -1,16 +1,20 @@
 import React from "react";
 
 export function ScoreRing({ score = 74, max = 100, size = 76, strokeWidth = 6 }) {
-  const clamped = Math.max(0, Math.min(max, Number(score) || 0));
+  const rawMax = Number(max);
+  const safeMax = Number.isFinite(rawMax) && rawMax > 0 ? rawMax : 100;
+  const rawScore = Number(score);
+  const safeScore = Number.isFinite(rawScore) ? rawScore : 0;
+  const clamped = Math.max(0, Math.min(safeMax, safeScore));
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
-  const offset = circumference * (1 - clamped / max);
+  const offset = circumference * (1 - clamped / safeMax);
 
   return (
     <div
       className="relative inline-flex shrink-0 items-center justify-center"
       style={{ width: size, height: size }}
-      aria-label={`${clamped} / ${max}`}
+      aria-label={`${clamped} / ${safeMax}`}
     >
       <svg
         width={size}
@@ -41,7 +45,7 @@ export function ScoreRing({ score = 74, max = 100, size = 76, strokeWidth = 6 })
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
         <span className="text-xl font-semibold tracking-tight text-ink">{clamped}</span>
-        <span className="mt-0.5 font-mono text-[10px] text-ink-muted">/{max}</span>
+        <span className="mt-0.5 font-mono text-[10px] text-ink-muted">/{safeMax}</span>
       </div>
     </div>
   );

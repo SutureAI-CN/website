@@ -1,10 +1,28 @@
-import React, { useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import { isPublicUrl } from "../api/client.js";
 import { useI18n } from "../i18n/index.jsx";
+
+const FOCUS_RING =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
 export default function PageShell({ site, children }) {
   const { lang, setLang, t, pick } = useI18n();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const mobileNavId = `${useId()}-mobile-nav`;
+  const menuButtonRef = useRef(null);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setMobileMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [mobileMenuOpen]);
 
   const navItems = site?.nav || [];
   const rawPlatformUrl = site?.platformUrl || site?.links?.platformUrl || "";
@@ -51,8 +69,9 @@ export default function PageShell({ site, children }) {
             >
               <button
                 type="button"
+                aria-pressed={lang === "zh"}
                 onClick={() => setLang("zh")}
-                className={`rounded-lg px-2.5 py-1 transition-colors ${
+                className={`rounded-lg px-2.5 py-1 transition-colors ${FOCUS_RING} ${
                   lang === "zh"
                     ? "bg-brand text-white"
                     : "text-ink-muted hover:text-ink"
@@ -62,8 +81,9 @@ export default function PageShell({ site, children }) {
               </button>
               <button
                 type="button"
+                aria-pressed={lang === "en"}
                 onClick={() => setLang("en")}
-                className={`rounded-lg px-2.5 py-1 transition-colors ${
+                className={`rounded-lg px-2.5 py-1 transition-colors ${FOCUS_RING} ${
                   lang === "en"
                     ? "bg-brand text-white"
                     : "text-ink-muted hover:text-ink"
@@ -87,11 +107,13 @@ export default function PageShell({ site, children }) {
 
             {navItems.length > 0 && (
               <button
+                ref={menuButtonRef}
                 type="button"
                 onClick={() => setMobileMenuOpen((prev) => !prev)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-hairline bg-sheet text-ink md:hidden"
+                className={`inline-flex h-9 w-9 items-center justify-center rounded-xl border border-hairline bg-sheet text-ink md:hidden ${FOCUS_RING}`}
                 aria-label={t("menuOpen")}
                 aria-expanded={mobileMenuOpen}
+                aria-controls={mobileNavId}
               >
                 <svg
                   className="h-4 w-4"
@@ -100,6 +122,7 @@ export default function PageShell({ site, children }) {
                   stroke="currentColor"
                   strokeWidth="1.8"
                   strokeLinecap="round"
+                  aria-hidden="true"
                 >
                   {mobileMenuOpen ? (
                     <path d="M5 5l10 10M15 5L5 15" />
@@ -113,14 +136,17 @@ export default function PageShell({ site, children }) {
         </div>
 
         {mobileMenuOpen && (
-          <div className="border-t border-hairline bg-sheet px-4 py-3 md:hidden">
-            <div className="flex flex-col gap-1.5">
+          <div
+            id={mobileNavId}
+            className="border-t border-hairline bg-sheet px-4 py-3 md:hidden"
+          >
+            <nav aria-label="Mobile" className="flex flex-col gap-1.5">
               {navItems.map((item) => (
                 <a
                   key={item.id}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-lg px-3 py-2.5 text-sm font-medium text-ink hover:bg-paper"
+                  className={`rounded-lg px-3 py-2.5 text-sm font-medium text-ink hover:bg-paper ${FOCUS_RING}`}
                 >
                   {pick(item.label, item.id)}
                 </a>
@@ -130,13 +156,14 @@ export default function PageShell({ site, children }) {
                   href={platformUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => setMobileMenuOpen(false)}
                   className="btn-primary mt-1 w-full sm:hidden"
                 >
                   <span>{platformLabel}</span>
                   <span aria-hidden="true">↗</span>
                 </a>
               )}
-            </div>
+            </nav>
           </div>
         )}
       </header>

@@ -20,13 +20,20 @@ export default function ShowcaseSection({ heading, widgets, state }) {
       </div>
 
       {state === "loading" && (
-        <div className="sheet-card p-6 text-sm text-ink-muted">
+        <div
+          role="status"
+          aria-live="polite"
+          className="sheet-card p-6 text-sm text-ink-muted"
+        >
           {t("showcaseLoading")}
         </div>
       )}
 
       {state === "error" && (
-        <div className="sheet-card border-bad-line bg-bad-soft/60 p-6 text-sm text-bad">
+        <div
+          role="alert"
+          className="sheet-card border-bad-line bg-bad-soft/60 p-6 text-sm text-bad"
+        >
           {t("showcaseError")}
         </div>
       )}

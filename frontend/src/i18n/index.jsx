@@ -7,9 +7,11 @@ const I18nContext = createContext(null);
 
 function detectInitialLang() {
   try {
-    const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved === "en" || saved === "zh") {
-      return saved;
+    if (typeof window !== "undefined" && window.localStorage) {
+      const saved = window.localStorage.getItem(STORAGE_KEY);
+      if (saved === "en" || saved === "zh") {
+        return saved;
+      }
     }
   } catch {
     // Ignore storage access errors
@@ -20,13 +22,19 @@ function detectInitialLang() {
   return "en";
 }
 
-export function I18nProvider({ children }) {
-  const [lang, setLang] = useState(detectInitialLang);
+export function I18nProvider({ children, initialLang }) {
+  const [lang, setLang] = useState(() =>
+    initialLang === "en" || initialLang === "zh" ? initialLang : detectInitialLang()
+  );
 
   useEffect(() => {
-    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    if (typeof document !== "undefined") {
+      document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    }
     try {
-      window.localStorage.setItem(STORAGE_KEY, lang);
+      if (typeof window !== "undefined" && window.localStorage) {
+        window.localStorage.setItem(STORAGE_KEY, lang);
+      }
     } catch {
       // Ignore storage access errors
     }
