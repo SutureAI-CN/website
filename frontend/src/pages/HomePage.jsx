@@ -1,10 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { apiClient } from "../api/client.js";
 import PageShell from "../layout/PageShell.jsx";
-import HeroSection from "../sections/HeroSection.jsx";
-import PillarsSection from "../sections/PillarsSection.jsx";
-import ShowcaseSection from "../sections/ShowcaseSection.jsx";
-import WorkflowSection from "../sections/WorkflowSection.jsx";
+import { resolveHomepageSections } from "../sections/registry.js";
 
 export default function HomePage() {
   const [site, setSite] = useState(null);
@@ -39,23 +36,15 @@ export default function HomePage() {
     };
   }, []);
 
+  const sections = resolveHomepageSections(site);
+  const sectionCtx = { site, widgets, widgetsState };
+
   return (
     <PageShell site={site}>
       <div className="space-y-12 sm:space-y-16">
-        <HeroSection site={site} />
-        <PillarsSection
-          heading={site?.pillarsHeading}
-          pillars={site?.pillars || []}
-        />
-        <ShowcaseSection
-          heading={site?.showcaseHeading}
-          widgets={widgets}
-          state={widgetsState}
-        />
-        <WorkflowSection
-          heading={site?.workflowHeading}
-          steps={site?.workflow || []}
-        />
+        {sections.map(({ key, component: SectionComponent, mapProps }) => (
+          <SectionComponent key={key} {...mapProps(sectionCtx)} />
+        ))}
       </div>
     </PageShell>
   );

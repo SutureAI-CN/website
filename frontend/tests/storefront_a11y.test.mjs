@@ -27,6 +27,11 @@ function loadFrontendModules() {
     export { default as ShowcaseSection } from "./sections/ShowcaseSection.jsx";
     export { default as ServiceStatusWidget } from "./widgets/ServiceStatusWidget.jsx";
     export { default as ReportPreviewWidget } from "./widgets/ReportPreviewWidget.jsx";
+    export { listRegisteredWidgets } from "./widgets/registry.js";
+    export {
+      DEFAULT_SECTION_ORDER,
+      resolveHomepageSections,
+    } from "./sections/registry.js";
   `;
   const result = esbuild.buildSync({
     stdin: {
@@ -55,6 +60,9 @@ const {
   ShowcaseSection,
   ServiceStatusWidget,
   ReportPreviewWidget,
+  listRegisteredWidgets,
+  DEFAULT_SECTION_ORDER,
+  resolveHomepageSections,
 } = loadFrontendModules();
 
 describe("isPublicUrl", () => {
@@ -179,5 +187,19 @@ describe("Storefront ARIA semantics (SSR contract)", () => {
     );
     assert.match(reportHtml, /role="status"/);
     assert.match(reportHtml, /aria-live="polite"/);
+  });
+
+  it("Section and widget registries expose deterministic defaults and safe ordering", () => {
+    assert.deepEqual(listRegisteredWidgets(), ["report-preview", "status-ping"]);
+    assert.deepEqual(
+      resolveHomepageSections(null).map((s) => s.key),
+      DEFAULT_SECTION_ORDER
+    );
+    assert.deepEqual(
+      resolveHomepageSections({ sectionOrder: ["workflow", "unknown", "hero", "hero"] }).map(
+        (s) => s.key
+      ),
+      ["workflow", "hero"]
+    );
   });
 });

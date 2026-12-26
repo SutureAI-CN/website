@@ -13,3 +13,7 @@ export const WIDGET_REGISTRY = {
 export function resolveWidgetComponent(widgetId) {
   return WIDGET_REGISTRY[widgetId] || null;
 }
+
+export function listRegisteredWidgets() {
+  return Object.keys(WIDGET_REGISTRY).sort();
+}
