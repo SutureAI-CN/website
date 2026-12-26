@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
+
+logger = logging.getLogger(__name__)
 
 
 class LocalizedText(BaseModel):
@@ -15,8 +18,11 @@ class LocalizedText(BaseModel):
 
 class SiteBrand(BaseModel):
     name: str = "SutureAI"
+    eyebrow: LocalizedText = Field(default_factory=LocalizedText)
     tagline: LocalizedText = Field(default_factory=LocalizedText)
     heroSummary: LocalizedText = Field(default_factory=LocalizedText)
+    primaryCta: LocalizedText = Field(default_factory=LocalizedText)
+    secondaryCta: LocalizedText = Field(default_factory=LocalizedText)
 
 
 class SiteLinks(BaseModel):
@@ -24,12 +30,57 @@ class SiteLinks(BaseModel):
     platformLabel: LocalizedText = Field(
         default_factory=lambda: LocalizedText(en="Open Platform", zh="进入平台")
     )
+    contactEmail: str = ""
+    contactLabel: LocalizedText = Field(
+        default_factory=lambda: LocalizedText(en="Contact", zh="联系我们")
+    )
 
 
 class NavItem(BaseModel):
     id: str
     href: str
     label: LocalizedText = Field(default_factory=LocalizedText)
+
+
+class SectionHeader(BaseModel):
+    eyebrow: LocalizedText = Field(default_factory=LocalizedText)
+    title: LocalizedText = Field(default_factory=LocalizedText)
+    subtitle: LocalizedText = Field(default_factory=LocalizedText)
+
+
+class HeroSnapshotMetric(BaseModel):
+    label: LocalizedText = Field(default_factory=LocalizedText)
+    value: LocalizedText = Field(default_factory=LocalizedText)
+
+
+class HeroSnapshot(BaseModel):
+    kicker: LocalizedText = Field(default_factory=LocalizedText)
+    title: LocalizedText = Field(default_factory=LocalizedText)
+    subtitle: LocalizedText = Field(default_factory=LocalizedText)
+    score: int = 74
+    scoreMax: int = 100
+    statusBadge: LocalizedText = Field(default_factory=LocalizedText)
+    confidenceBadge: LocalizedText = Field(default_factory=LocalizedText)
+    confidenceNote: LocalizedText = Field(default_factory=LocalizedText)
+    evidenceCaption: LocalizedText = Field(default_factory=LocalizedText)
+    pauseLabel: LocalizedText = Field(default_factory=LocalizedText)
+    metrics: list[HeroSnapshotMetric] = Field(default_factory=list)
+
+
+class ValuePillar(BaseModel):
+    id: str
+    icon: str = "evidence"
+    eyebrow: LocalizedText = Field(default_factory=LocalizedText)
+    title: LocalizedText = Field(default_factory=LocalizedText)
+    description: LocalizedText = Field(default_factory=LocalizedText)
+
+
+class WorkflowStep(BaseModel):
+    id: str
+    step: str
+    icon: str = "capture"
+    title: LocalizedText = Field(default_factory=LocalizedText)
+    description: LocalizedText = Field(default_factory=LocalizedText)
 
 
 class SectionPlaceholder(BaseModel):
@@ -42,9 +93,10 @@ class SectionPlaceholder(BaseModel):
 class SiteFooter(BaseModel):
     note: LocalizedText = Field(
         default_factory=lambda: LocalizedText(
-            en="SutureAI Project Homepage", zh="SutureAI 项目主页"
+            en="SutureAI", zh="SutureAI"
         )
     )
+    subnote: LocalizedText = Field(default_factory=LocalizedText)
 
 
 class SiteContent(BaseModel):
@@ -52,6 +104,12 @@ class SiteContent(BaseModel):
     links: SiteLinks = Field(default_factory=SiteLinks)
     platformUrl: str = ""
     nav: list[NavItem] = Field(default_factory=list)
+    heroSnapshot: HeroSnapshot | None = None
+    pillarsHeading: SectionHeader | None = None
+    pillars: list[ValuePillar] = Field(default_factory=list)
+    showcaseHeading: SectionHeader | None = None
+    workflowHeading: SectionHeader | None = None
+    workflow: list[WorkflowStep] = Field(default_factory=list)
     sections: list[SectionPlaceholder] = Field(default_factory=list)
     footer: SiteFooter = Field(default_factory=SiteFooter)
 
@@ -70,7 +128,14 @@ class UpdateDetail(UpdateSummary):
     body: str = ""
 
 
-_FRONTMATTER_RE = re.compile(r"\A---\s*\r?\n(.*?)\r?\n---\s*(?:\r?\n)?(.*)\Z", re.DOTALL)
+_FRONTMATTER_RE = re.compile(
+    r"\A---[ \t]*\r?\n(?:(.*?)\r?\n)?---[ \t]*(?:\r?\n|\Z)(.*)\Z",
+    re.DOTALL,
+)
+
+
+def _as_str(value: Any) -> str:
+    return value.strip() if isinstance(value, str) else ""
 
 
 def _strip_quotes(value: str) -> str:
@@ -89,11 +154,12 @@ def _parse_list(value: str) -> list[str]:
 
 def parse_frontmatter(raw_text: str) -> tuple[dict[str, Any], str]:
     """Parse lightweight YAML-like frontmatter without external dependencies."""
-    match = _FRONTMATTER_RE.match(raw_text.lstrip("\ufeff"))
+    cleaned = raw_text.lstrip("\ufeff")
+    match = _FRONTMATTER_RE.match(cleaned)
     if not match:
-        return {}, raw_text.strip()
+        return {}, cleaned.strip()
 
-    header_block, body = match.group(1), match.group(2).strip()
+    header_block, body = match.group(1) or "", match.group(2).strip()
     metadata: dict[str, Any] = {}
     current_list_key: str | None = None
 
@@ -114,6 +180,8 @@ def parse_frontmatter(raw_text: str) -> tuple[dict[str, Any], str]:
 
         key, raw_val = line.split(":", 1)
         key = key.strip()
+        if not key:
+            continue
         val = raw_val.strip()
 
         if not val:
@@ -137,9 +205,27 @@ class ContentLoader:
         site_path = self.content_dir / "site.json"
         raw: dict[str, Any] = {}
         if site_path.is_file():
-            raw = json.loads(site_path.read_text(encoding="utf-8"))
+            try:
+                text = site_path.read_text(encoding="utf-8-sig").strip()
+                if text:
+                    parsed = json.loads(text)
+                    if isinstance(parsed, dict):
+                        raw = parsed
+                    else:
+                        logger.warning(
+                            "Ignoring non-object site.json at %s (got %s)",
+                            site_path,
+                            type(parsed).__name__,
+                        )
+            except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+                logger.warning("Failed to parse site.json at %s: %s", site_path, exc)
 
-        site = SiteContent.model_validate(raw)
+        try:
+            site = SiteContent.model_validate(raw)
+        except ValidationError as exc:
+            logger.warning("Invalid site.json schema at %s: %s", site_path, exc)
+            site = SiteContent()
+
         effective_url = (
             platform_url_override.strip()
             if platform_url_override and platform_url_override.strip()
@@ -156,7 +242,12 @@ class ContentLoader:
 
         items: list[UpdateDetail] = []
         for md_file in sorted(updates_dir.glob("*.md")):
-            raw_text = md_file.read_text(encoding="utf-8")
+            try:
+                raw_text = md_file.read_text(encoding="utf-8-sig")
+            except (OSError, UnicodeDecodeError) as exc:
+                logger.warning("Skipping unreadable update file %s: %s", md_file, exc)
+                continue
+
             meta, body = parse_frontmatter(raw_text)
 
             raw_tags = meta.get("tags", [])
@@ -167,20 +258,22 @@ class ContentLoader:
             else:
                 tags = []
 
-            slug = str(meta.get("slug") or md_file.stem).strip()
-            date = str(meta.get("date") or "").strip()
+            slug = _as_str(meta.get("slug")) or md_file.stem
+            date = _as_str(meta.get("date"))
+            title_en = _as_str(meta.get("title_en")) or slug
+            title_zh = _as_str(meta.get("title_zh")) or title_en
+            summary_en = _as_str(meta.get("summary_en"))
+            summary_zh = _as_str(meta.get("summary_zh")) or summary_en
 
             items.append(
                 UpdateDetail(
                     slug=slug,
                     date=date,
                     tags=tags,
-                    title_en=str(meta.get("title_en") or slug),
-                    title_zh=str(meta.get("title_zh") or meta.get("title_en") or slug),
-                    summary_en=str(meta.get("summary_en") or ""),
-                    summary_zh=str(
-                        meta.get("summary_zh") or meta.get("summary_en") or ""
-                    ),
+                    title_en=title_en,
+                    title_zh=title_zh,
+                    summary_en=summary_en,
+                    summary_zh=summary_zh,
                     body=body,
                 )
             )
